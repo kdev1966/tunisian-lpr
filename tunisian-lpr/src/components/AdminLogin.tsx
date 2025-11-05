@@ -40,7 +40,15 @@ export function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
         if (result.error) {
           setError(result.error);
         } else {
-          setError('Registration successful! Please check your email to verify your account.');
+          setError('Registration successful! Please check your email to verify your account before signing in.');
+          // Clear the form
+          setEmail('');
+          setPassword('');
+          setFullName('');
+          // Switch to login mode after a delay
+          setTimeout(() => {
+            setIsLogin(true);
+          }, 3000);
         }
       }
     } catch (err) {
