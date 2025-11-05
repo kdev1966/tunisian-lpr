@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Setup - PlateOCR</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        button:disabled { background: #6c757d; cursor: not-allowed; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>PlateOCR Database Setup</h1>
+    <p>This tool will set up the vehicles table and populate it with sample Tunisian vehicle data.</p>
+    
+    <div id="status"></div>
+    
+    <button id="setupBtn" onclick="setupDatabase()">Setup Database</button>
+    <button id="testBtn" onclick="testSearch()" disabled>Test Search</button>
+    <button id="countBtn" onclick="checkCount()" disabled>Check Vehicle Count</button>
+    
+    <div id="results"></div>
+
+    <script>
+        const supabaseUrl = 'https://cluhhduzhsxrrxhwawxi.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsdWhoZHV6aHN4cnJ4aHdhd3hpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIyOTczODcsImV4cCI6MjA3Nzg3MzM4N30.uZsCWOvpzV3EQe-xSMSbb7RwIIj9zM7y7iPl2AuflpY';
+        
+        const { createClient } = supabase;
+        const client = createClient(supabaseUrl, supabaseKey);
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="${type}">${message}</div>`;
+        }
+
+        function addResult(message) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML += `<pre>${message}</pre>`;
+        }
+
+        async function setupDatabase() {
+            const setupBtn = document.getElementById('setupBtn');
+            setupBtn.disabled = true;
+            showStatus('Setting up database...', 'info');
+            
+            try {
+                // First try to create some sample records directly
+                const sampleVehicles = [
+                    {
+                        license_plate: "123 تونس 4567",
+                        owner_name: "أحمد بن علي",
+                        owner_phone: "+216 20 123 456",
+                        vehicle_make: "Renault",
+                        vehicle_model: "Clio",
+                        vehicle_year: 2019,
+                        vehicle_color: "أبيض",
+                        registration_date: "2019-03-15",
+                        status: "Active",
+                        plate_type: "Standard",
+                        region: "تونس"
+                    },
+                    {
+                        license_plate: "456 تونس 7890",
+                        owner_name: "فاطمة الزهراء",
+                        owner_phone: "+216 25 789 012",
+                        vehicle_make: "Peugeot",
+                        vehicle_model: "208",
+                        vehicle_year: 2020,
+                        vehicle_color: "أزرق",
+                        registration_date: "2020-07-22",
+                        status: "Active",
+                        plate_type: "Standard",
+                        region: "صفاقس"
+                    },
+                    {
+                        license_plate: "789 تونس 1234",
+                        owner_name: "محمد السعيد",
+                        owner_phone: "+216 22 345 678",
+                        vehicle_make: "Volkswagen",
+                        vehicle_model: "Golf",
+                        vehicle_year: 2021,
+                        vehicle_color: "أسود",
+                        registration_date: "2021-01-10",
+                        status: "Active",
+                        plate_type: "Standard",
+                        region: "سوسة"
+                    },
+                    {
+                        license_plate: "100 تونس 2000",
+                        owner_name: "عائشة التونسي",
+                        owner_phone: "+216 24 567 890",
+                        vehicle_make: "Toyota",
+                        vehicle_model: "Corolla",
+                        vehicle_year: 2022,
+                        vehicle_color: "أحمر",
+                        registration_date: "2022-05-18",
+                        status: "Active",
+                        plate_type: "Standard",
+                        region: "تونس"
+                    },
+                    {
+                        license_plate: "555 تونس 6666",
+                        owner_name: "يوسف المنصوري",
+                        owner_phone: "+216 26 111 222",
+                        vehicle_make: "Hyundai",
+                        vehicle_model: "i20",
+                        vehicle_year: 2020,
+                        vehicle_color: "فضي",
+                        registration_date: "2020-11-03",
+                        status: "Active",
+                        plate_type: "Standard",
+                        region: "بنزرت"
+                    }
+                ];
+
+                addResult('Attempting to insert sample vehicles...');
+                
+                const { data, error } = await client
+                    .from('vehicles')
+                    .insert(sampleVehicles)
+                    .select();
+
+                if (error) {
+                    if (error.message.includes('relation "vehicles" does not exist')) {
+                        showStatus('Table does not exist. Please create the vehicles table in Supabase dashboard first.', 'error');
+                        addResult('Error: ' + error.message);
+                        addResult('\\nPlease run this SQL in your Supabase SQL Editor:\\n\\nCREATE TABLE vehicles (\\n  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),\\n  license_plate TEXT UNIQUE NOT NULL,\\n  owner_name TEXT NOT NULL,\\n  owner_phone TEXT NOT NULL,\\n  vehicle_make TEXT NOT NULL,\\n  vehicle_model TEXT NOT NULL,\\n  vehicle_year INTEGER NOT NULL,\\n  vehicle_color TEXT NOT NULL,\\n  registration_date DATE NOT NULL,\\n  status TEXT NOT NULL DEFAULT \\'Active\\',\\n  plate_type TEXT NOT NULL DEFAULT \\'Standard\\',\\n  region TEXT NOT NULL,\\n  created_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE(\\'utc\\', NOW()),\\n  updated_at TIMESTAMP WITH TIME ZONE DEFAULT TIMEZONE(\\'utc\\', NOW())\\n);\\n\\nCREATE INDEX idx_vehicles_license_plate ON vehicles(license_plate);\\nCREATE INDEX idx_vehicles_status ON vehicles(status);\\n\\nALTER TABLE vehicles ENABLE ROW LEVEL SECURITY;\\nCREATE POLICY "Allow public read access" ON vehicles FOR SELECT USING (true);');
+                    } else {
+                        addResult('Insert error: ' + error.message);
+                        showStatus('Some vehicles may already exist. Continuing...', 'info');
+                    }
+                } else {
+                    addResult(`Successfully inserted ${data?.length || 0} vehicles`);
+                    showStatus('Sample data inserted successfully!', 'success');
+                }
+
+                document.getElementById('testBtn').disabled = false;
+                document.getElementById('countBtn').disabled = false;
+                
+            } catch (err) {
+                showStatus('Setup failed: ' + err.message, 'error');
+                addResult('Exception: ' + err.message);
+            } finally {
+                setupBtn.disabled = false;
+            }
+        }
+
+        async function testSearch() {
+            showStatus('Testing search for "123 تونس 4567"...', 'info');
+            
+            try {
+                const { data, error } = await client
+                    .from('vehicles')
+                    .select('*')
+                    .eq('license_plate', '123 تونس 4567')
+                    .single();
+
+                if (error) {
+                    addResult('Search error: ' + error.message);
+                    showStatus('Search test failed', 'error');
+                } else {
+                    addResult('Search successful! Found: ' + JSON.stringify(data, null, 2));
+                    showStatus('Search test passed!', 'success');
+                }
+            } catch (err) {
+                addResult('Search exception: ' + err.message);
+                showStatus('Search test failed', 'error');
+            }
+        }
+
+        async function checkCount() {
+            showStatus('Checking vehicle count...', 'info');
+            
+            try {
+                const { data, error, count } = await client
+                    .from('vehicles')
+                    .select('*', { count: 'exact' });
+
+                if (error) {
+                    addResult('Count error: ' + error.message);
+                    showStatus('Count check failed', 'error');
+                } else {
+                    addResult(`Total vehicles in database: ${count || data?.length || 0}`);
+                    if (data && data.length > 0) {
+                        addResult('Sample records:');
+                        data.slice(0, 3).forEach(vehicle => {
+                            addResult(`- ${vehicle.license_plate}: ${vehicle.owner_name} (${vehicle.vehicle_make} ${vehicle.vehicle_model})`);
+                        });
+                    }
+                    showStatus(`Found ${count || data?.length || 0} vehicles in database`, 'success');
+                }
+            } catch (err) {
+                addResult('Count exception: ' + err.message);
+                showStatus('Count check failed', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

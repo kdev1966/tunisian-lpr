@@ -1,0 +1,23 @@
+📄 Extracted from page: Database Setup - PlateOCR
+URL: https://45w7oh585mld.space.minimax.io/database-setup.html
+
+Extracted content:
+```json
+{
+    "title": "Database Setup - PlateOCR",
+    "url": "https://45w7oh585mld.space.minimax.io/database-setup.html",
+    "summary": "This page provides a tool for setting up the PlateOCR database. It specifically mentions setting up a 'vehicles' table and populating it with sample Tunisian vehicle data. The page includes three interactive elements: 'Setup Database', 'Test Search', and 'Check Vehicle Count'. There are no status messages or errors currently displayed on the page, but an 'x' icon suggests a dismissible message area.",
+    "key_points": [
+        "PlateOCR Database Setup",
+        "Tool sets up 'vehicles' table",
+        "Populates with sample Tunisian vehicle data",
+        "Button: Setup Database",
+        "Button: Test Search",
+        "Button: Check Vehicle Count",
+        "Created by MiniMax Agent",
+        "Dismissible element indicated by '×'"
+    ],
+    "relevant_links": [],
+    "file_name": "plateocr_database_setup.json"
+}
+```

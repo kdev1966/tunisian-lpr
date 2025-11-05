@@ -1,0 +1,23 @@
+📄 Extracted from page: 404 - Page Not Found
+URL: https://ia4kicysldhn.space.minimax.io/database-setup.html
+
+Extracted content:
+```json
+{
+  "title": "404 - Page Not Found",
+  "url": "https://ia4kicysldhn.space.minimax.io/database-setup.html",
+  "summary": "This page indicates a '404 - Page Not Found' error, meaning the requested page could not be found or has been moved. It provides a simple message explaining the issue and an option to go back.",
+  "key_points": [
+    "Error Code: 404",
+    "Error Message: Page Not Found",
+    "Details: The page you're looking for doesn't exist or has been moved."
+  ],
+  "relevant_links": [
+    {
+      "text": "Go Back",
+      "href": "javascript:history.back()"
+    }
+  ],
+  "file_name": "404_page_not_found_details.json"
+}
+```

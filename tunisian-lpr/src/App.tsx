@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Camera, Search, X, Loader2, AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import Tesseract from 'tesseract.js';
 import type { Vehicle } from './types';
+import { searchVehicleByPlate, getAllVehicles } from './lib/supabase';
 
 function App() {
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -17,12 +18,18 @@ function App() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Load vehicle data
+  // Load vehicle data from Supabase
   useEffect(() => {
-    fetch('/vehicles.json')
-      .then(res => res.json())
+    getAllVehicles()
       .then(data => setVehicles(data))
-      .catch(err => console.error('Failed to load vehicle data:', err));
+      .catch(err => {
+        console.error('Failed to load vehicle data from Supabase:', err);
+        // Fallback to local JSON if Supabase fails
+        fetch('/vehicles.json')
+          .then(res => res.json())
+          .then(data => setVehicles(data))
+          .catch(fallbackErr => console.error('Failed to load fallback vehicle data:', fallbackErr));
+      });
   }, []);
 
   // Start camera
@@ -93,7 +100,7 @@ function App() {
       
       if (extractedPlate) {
         setRecognizedPlate(extractedPlate);
-        searchVehicle(extractedPlate);
+        await searchVehicle(extractedPlate);
       } else {
         setError('Could not recognize a valid license plate. Please try again or enter manually.');
       }
@@ -128,25 +135,49 @@ function App() {
     return null;
   };
 
-  // Search for vehicle
-  const searchVehicle = (plate: string) => {
+  // Search for vehicle using Supabase
+  const searchVehicle = async (plate: string) => {
     const normalized = plate.replace(/\s+/g, ' ').trim();
-    const found = vehicles.find(v => 
-      v.license_plate.replace(/\s+/g, ' ').trim() === normalized ||
-      v.license_plate.replace(/\s+/g, '').includes(normalized.replace(/\s+/g, ''))
-    );
     
-    setSearchResult(found || null);
-    if (!found) {
-      setError('No vehicle found with this license plate number.');
+    try {
+      // First try exact match with Supabase
+      const found = await searchVehicleByPlate(normalized);
+      
+      if (found) {
+        setSearchResult(found);
+        setError('');
+      } else {
+        // Fallback to local search if Supabase doesn't have the record
+        const localFound = vehicles.find(v => 
+          v.license_plate.replace(/\s+/g, ' ').trim() === normalized ||
+          v.license_plate.replace(/\s+/g, '').includes(normalized.replace(/\s+/g, ''))
+        );
+        
+        setSearchResult(localFound || null);
+        if (!localFound) {
+          setError('No vehicle found with this license plate number.');
+        }
+      }
+    } catch (error) {
+      console.error('Error searching vehicle:', error);
+      // Fallback to local search on error
+      const localFound = vehicles.find(v => 
+        v.license_plate.replace(/\s+/g, ' ').trim() === normalized ||
+        v.license_plate.replace(/\s+/g, '').includes(normalized.replace(/\s+/g, ''))
+      );
+      
+      setSearchResult(localFound || null);
+      if (!localFound) {
+        setError('No vehicle found with this license plate number.');
+      }
     }
   };
 
   // Manual search
-  const handleManualSearch = () => {
+  const handleManualSearch = async () => {
     if (manualPlate.trim()) {
       setRecognizedPlate(manualPlate);
-      searchVehicle(manualPlate);
+      await searchVehicle(manualPlate);
     }
   };
 
