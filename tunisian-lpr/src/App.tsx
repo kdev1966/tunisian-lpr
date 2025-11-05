@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Camera, Search, X, Loader2, AlertCircle, CheckCircle2, Info, Settings } from 'lucide-react';
+import { Camera, Search, X, Loader2, AlertCircle, CheckCircle2, Info, Settings, LogOut } from 'lucide-react';
 import Tesseract from 'tesseract.js';
 import type { Vehicle } from './types';
 import { searchVehicleByPlate, getAllVehicles } from './lib/supabase';
@@ -7,7 +7,8 @@ import { AuthProvider, useAuth } from './lib/auth';
 import { AdminLogin } from './components/AdminLogin';
 import { AdminDashboard } from './components/AdminDashboard';
 
-function App() {
+function AppContent() {
+  const { user, signOut } = useAuth();
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [capturing, setCapturing] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -17,9 +18,29 @@ function App() {
   const [searchResult, setSearchResult] = useState<Vehicle | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [showInfo, setShowInfo] = useState(true);
+  const [isAdminMode, setIsAdminMode] = useState(false);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Toggle between user and admin mode
+  const toggleAdminMode = () => {
+    if (user) {
+      setIsAdminMode(!isAdminMode);
+    } else {
+      setIsAdminMode(true);
+    }
+  };
+
+  // Handle admin logout
+  const handleAdminLogout = async () => {
+    try {
+      await signOut();
+      setIsAdminMode(false);
+    } catch (error) {
+      console.error('Sign out error:', error);
+    }
+  };
 
   // Load vehicle data from Supabase
   useEffect(() => {
@@ -288,23 +309,63 @@ function App() {
       {/* Header */}
       <header className="bg-white border-b border-slate-200 shadow-sm">
         <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-600 rounded-lg">
-              <Camera className="w-6 h-6 text-white" />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-600 rounded-lg">
+                <Camera className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-slate-900">
+                  Tunisian License Plate Recognition
+                </h1>
+                <p className="text-sm text-slate-600">
+                  Real-time OCR and vehicle database lookup
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900">
-                Tunisian License Plate Recognition
-              </h1>
-              <p className="text-sm text-slate-600">
-                Real-time OCR and vehicle database lookup
-              </p>
+            
+            {/* Admin Controls */}
+            <div className="flex items-center gap-3">
+              {user && (
+                <div className="flex items-center gap-2 text-sm text-slate-600">
+                  <span>Welcome, {user.email}</span>
+                  <button
+                    onClick={handleAdminLogout}
+                    className="flex items-center gap-1 px-3 py-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-md transition-colors"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Sign Out
+                  </button>
+                </div>
+              )}
+              <button
+                onClick={toggleAdminMode}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+                  isAdminMode 
+                    ? 'bg-blue-600 text-white hover:bg-blue-700' 
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+                {user && isAdminMode ? 'Exit Admin' : 'Admin Panel'}
+              </button>
             </div>
           </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8">
+        {/* Conditional Rendering: Admin Mode or User Mode */}
+        {isAdminMode ? (
+          // Admin Mode: Show Admin Dashboard or Login
+          user ? (
+            <AdminDashboard onBack={() => setIsAdminMode(false)} />
+          ) : (
+            <AdminLogin onLoginSuccess={() => setIsAdminMode(true)} />
+          )
+        ) : (
+          // User Mode: Show OCR Interface
+          <>
         {/* Info Banner */}
         {showInfo && (
           <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
@@ -507,16 +568,27 @@ function App() {
           </div>
         </div>
 
-        {/* Database Stats */}
-        <div className="mt-8 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-          <h3 className="text-sm font-semibold text-slate-600 mb-2">Database Statistics</h3>
-          <p className="text-2xl font-bold text-slate-900">{vehicles.length} vehicles registered</p>
-        </div>
-      </main>
+            {/* Database Stats */}
+            <div className="mt-8 bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+              <h3 className="text-sm font-semibold text-slate-600 mb-2">Database Statistics</h3>
+              <p className="text-2xl font-bold text-slate-900">{vehicles.length} vehicles registered</p>
+            </div>
 
-      {/* Hidden Canvas for Image Processing */}
-      <canvas ref={canvasRef} className="hidden" />
+            {/* Hidden Canvas for Image Processing */}
+            <canvas ref={canvasRef} className="hidden" />
+          </>
+        )}
+      </main>
     </div>
+  );
+}
+
+// Main App component wrapped with AuthProvider
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { supabase, supabaseUrl } from '../lib/supabase';
 import { useAuth } from '../lib/auth';
 import { 
   Plus, 
@@ -77,7 +77,7 @@ export function VehicleManagement() {
       }
 
       const response = await fetch(
-        `${supabase.supabaseUrl}/functions/v1/admin-vehicles?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(searchTerm)}`,
+        `${supabaseUrl}/functions/v1/admin-vehicles?page=${currentPage}&limit=${itemsPerPage}&search=${encodeURIComponent(searchTerm)}`,
         {
           headers: {
             'Authorization': `Bearer ${session.access_token}`,
@@ -115,8 +115,8 @@ export function VehicleManagement() {
       }
 
       const url = showEditModal 
-        ? `${supabase.supabaseUrl}/functions/v1/admin-vehicles?id=${selectedVehicle?.id}`
-        : `${supabase.supabaseUrl}/functions/v1/admin-vehicles`;
+        ? `${supabaseUrl}/functions/v1/admin-vehicles?id=${selectedVehicle?.id}`
+        : `${supabaseUrl}/functions/v1/admin-vehicles`;
 
       const response = await fetch(url, {
         method: showEditModal ? 'PUT' : 'POST',
@@ -159,7 +159,7 @@ export function VehicleManagement() {
       }
 
       const response = await fetch(
-        `${supabase.supabaseUrl}/functions/v1/admin-vehicles?id=${selectedVehicle.id}`,
+        `${supabaseUrl}/functions/v1/admin-vehicles?id=${selectedVehicle.id}`,
         {
           method: 'DELETE',
           headers: {
