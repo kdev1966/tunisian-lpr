@@ -3,30 +3,37 @@
     "Coordinator": {
       "1": {
         "id": "1",
-        "content": "Set up Supabase backend infrastructure",
-        "details": "1. Get Supabase credentials from user. 2. Set up database tables for vehicle registration data. 3. Create tables for license plates, vehicle details, owner info, etc.",
-        "status": "completed",
+        "content": "Add Authentication & Authorization System",
+        "details": "1. Implement user registration and login system using Supabase Auth\n2. Create user roles (admin, regular user)\n3. Add protected routes for admin functionality\n4. Implement session management and token handling",
+        "status": "pending",
         "priority": "high"
       },
       "2": {
         "id": "2",
-        "content": "Research Tunisian license plate format and OCR requirements",
-        "details": "1. Research Tunisian license plate formats and patterns. 2. Identify OCR libraries and techniques for license plate recognition. 3. Understand camera integration requirements.",
-        "status": "completed",
+        "content": "Create Admin Dashboard Interface",
+        "details": "1. Design admin dashboard layout with navigation\n2. Create database management interface for vehicles\n3. Add CRUD operations (Create, Read, Update, Delete) for vehicle records\n4. Implement search and filtering capabilities\n5. Add pagination for large datasets",
+        "status": "pending",
         "priority": "high"
       },
       "3": {
         "id": "3",
-        "content": "Build the full-stack web application",
-        "details": "✅ Application successfully deployed at https://1y8r90mug35j.space.minimax.io with full functionality using OCRPlate database. Features: camera capture, OCR processing, manual entry, 120 fake vehicle records, responsive design. Database integration working perfectly.",
-        "status": "completed",
+        "content": "Develop Vehicle Management System",
+        "details": "1. Create forms for adding new vehicle records\n2. Implement bulk import/export functionality\n3. Add vehicle record editing capabilities\n4. Create database schema for user management\n5. Implement data validation and error handling",
+        "status": "pending",
         "priority": "high"
       },
       "4": {
         "id": "4",
-        "content": "Deploy and test the application",
-        "details": "✅ Application is fully functional and tested at https://1y8r90mug35j.space.minimax.io. All features working: database search, Arabic text support, vehicle information display, professional UI. Ready for production use.",
-        "status": "completed",
+        "content": "Implement Backend API & Security",
+        "details": "1. Create Supabase Edge Functions for admin operations\n2. Implement Row Level Security (RLS) policies\n3. Add API endpoints for vehicle management\n4. Implement authorization checks\n5. Add audit logging for admin actions",
+        "status": "pending",
+        "priority": "high"
+      },
+      "5": {
+        "id": "5",
+        "content": "Test & Deploy Enhanced System",
+        "details": "1. Test authentication flows (login, logout, registration)\n2. Test admin dashboard functionality\n3. Test database operations (CRUD)\n4. Test security and authorization\n5. Deploy to production environment",
+        "status": "pending",
         "priority": "medium"
       }
     }
