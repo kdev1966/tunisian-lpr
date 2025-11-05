@@ -85,23 +85,30 @@ function App() {
       
       ctx.drawImage(video, 0, 0);
       
+      // Enhance image for better OCR
+      ctx.filter = 'contrast(150%) brightness(110%)';
+      ctx.drawImage(video, 0, 0);
+      ctx.filter = 'none';
+      
       const imageData = canvas.toDataURL('image/png');
 
-      // Perform OCR
+      // Perform OCR with enhanced configuration for license plates
       const result = await Tesseract.recognize(imageData, 'ara+eng', {
-        logger: (m) => console.log(m)
+        logger: (m) => console.log('OCR Progress:', m)
       });
 
       const text = result.data.text.trim();
-      console.log('OCR Result:', text);
+      console.log('OCR Raw Text:', text);
 
       // Try to extract plate number
       const extractedPlate = extractPlateNumber(text);
       
       if (extractedPlate) {
+        console.log('Extracted License Plate:', extractedPlate);
         setRecognizedPlate(extractedPlate);
         await searchVehicle(extractedPlate);
       } else {
+        console.log('No valid license plate pattern found in OCR text:', text);
         setError('Could not recognize a valid license plate. Please try again or enter manually.');
       }
     } catch (err) {
@@ -119,16 +126,59 @@ function App() {
     
     // Look for pattern: digits + تونس + digits
     const patterns = [
-      /(\d{3})\s*تونس\s*(\d{4})/,
-      /(\d{3})\s*[\u062A\u0648\u0646\u0633]+\s*(\d{4})/,
-      /(\d{3})\s+(\d{4})/  // Fallback: just digits
+      // Standard Tunisian format: 1-3 digits + تونس + 3-4 digits
+      /(\d{1,3})\s*تونس\s*(\d{3,4})/,
+      /(\d{1,3})\s*[\u062A\u0648\u0646\u0633]+\s*(\d{3,4})/,
+      // Reversed format: 3-4 digits + تونس + 1-3 digits (OCR sometimes reads backwards)
+      /(\d{3,4})\s*تونس\s*(\d{1,3})/,
+      /(\d{3,4})\s*[\u062A\u0648\u0646\u0633]+\s*(\d{1,3})/,
+      // Fallback: just digits with spaces (common OCR format)
+      /(\d{1,4})\s+(\d{1,4})/,
+      // Any sequence of digits (for edge cases)
+      /(\d+)/
     ];
 
-    for (const pattern of patterns) {
+    for (let i = 0; i < patterns.length; i++) {
+      const pattern = patterns[i];
       const match = cleaned.match(pattern);
       if (match) {
-        const [, series, number] = match;
-        return `${series} تونس ${number}`;
+        const [, part1, part2] = match;
+        
+        // Handle standard format (pattern 0-1): series + تونس + number
+        if (i <= 1 && part1 && part2) {
+          return `${part1} تونس ${part2}`;
+        }
+        
+        // Handle reversed format (pattern 2-3): number + تونس + series  
+        if (i >= 2 && i <= 3 && part1 && part2) {
+          return `${part2} تونس ${part1}`;
+        }
+        
+        // Handle space-separated digits (pattern 4): determine order by checking both directions
+        if (i === 4 && part1 && part2) {
+          const option1 = `${part1} تونس ${part2}`;
+          const option2 = `${part2} تونس ${part1}`;
+          // Return the option that looks more like a valid license plate
+          return option1.length <= option2.length ? option1 : option2;
+        }
+        
+        // Handle single digit sequence (pattern 5): try to split into valid format
+        if (i === 5 && part1 && part2 === undefined) {
+          // Extract all digits and try to reconstruct
+          const allDigits = part1;
+          if (allDigits.length >= 5 && allDigits.length <= 7) {
+            // Split into 2-3 + 3-4 format
+            if (allDigits.length === 6) {
+              const series = allDigits.substring(0, 2);
+              const number = allDigits.substring(2);
+              return `${series} تونس ${number}`;
+            } else if (allDigits.length === 7) {
+              const series = allDigits.substring(0, 3);
+              const number = allDigits.substring(3);
+              return `${series} تونس ${number}`;
+            }
+          }
+        }
       }
     }
 
