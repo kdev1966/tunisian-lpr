@@ -1,0 +1,165 @@
+{
+  "_source_id": 22,
+  "sources": {
+    "OCR Technology Analysis for License Plate Recognition": {
+      "https://pyimagesearch.com/2024/06/10/automatic-license-plate-reader-using-ocr-in-python/": {
+        "id": 1,
+        "publisher": "PyImageSearch",
+        "url": "https://pyimagesearch.com/2024/06/10/automatic-license-plate-reader-using-ocr-in-python/",
+        "title": "Automatic License Plate Reader Using OCR in Python",
+        "info": "Comprehensive study of PaddleOCR implementation for ANPR systems, including model architectures (DB, EAST for detection; CRNN, Attention OCR for recognition), multilingual support, and real-time processing capabilities"
+      },
+      "https://arxiv.org/html/2410.13622v1": {
+        "id": 2,
+        "publisher": "ArXiv",
+        "url": "https://arxiv.org/html/2410.13622v1",
+        "title": "Comparison of Image Preprocessing Techniques for Vehicle License Plate Recognition",
+        "info": "Detailed comparison of EasyOCR vs baseline (no preprocessing) for license plate recognition, showing accuracy degradation from 71.7% to 70.75% with preprocessing techniques like grayscale conversion, CLAHE, and bilateral filtering"
+      },
+      "https://www.geeksforgeeks.org/computer-vision/automatic-license-number-plate-recognition-system/": {
+        "id": 3,
+        "publisher": "GeeksforGeeks",
+        "url": "https://www.geeksforgeeks.org/computer-vision/automatic-license-number-plate-recognition-system/",
+        "title": "Automatic Number Plate Recognition System using EasyOCR",
+        "info": "Implementation of ANPR using EasyOCR, OpenCV preprocessing pipeline, and detailed technical steps including bilateral filtering, edge detection, contour analysis, and OCR integration"
+      },
+      "https://learnopencv.com/automatic-license-plate-recognition-using-deep-learning/": {
+        "id": 4,
+        "publisher": "LearnOpenCV",
+        "url": "https://learnopencv.com/automatic-license-plate-recognition-using-deep-learning/",
+        "title": "Automatic License Plate Recognition using Deep Learning",
+        "info": "Comprehensive ALPR implementation using YOLOv4 detection and PaddleOCR recognition, achieving 90% mAP for detection and 14-15 FPS processing speed with DeepSORT tracker integration"
+      },
+      "https://developer.nvidia.com/blog/creating-a-real-time-license-plate-detection-and-recognition-app/": {
+        "id": 5,
+        "publisher": "NVIDIA Developer Blog",
+        "url": "https://developer.nvidia.com/blog/creating-a-real-time-license-plate-detection-and-recognition-app/",
+        "title": "Creating a Real-Time License Plate Detection and Recognition App",
+        "info": "Real-time license plate detection using NVIDIA TAO Toolkit and DeepStream, achieving up to 447 FPS with T4 GPU for end-to-end processing, including LPD and LPR model optimization strategies"
+      },
+      "https://www.ijirset.com/upload/2025/march/23_Automatic.pdf": {
+        "id": 6,
+        "publisher": "IJIRSET",
+        "url": "https://www.ijirset.com/upload/2025/march/23_Automatic.pdf",
+        "title": "Automatic Number Plate Recognition on Multiple Languages",
+        "info": "Multilingual ANPR system achieving 94.36% accuracy with Tesseract OCR and YOLOv8, including English (98%), Hindi (92%), and Regional Scripts (89%) recognition accuracy, with 2.15 second processing time"
+      },
+      "https://www.sciencexcel.com/articles/vEwfgc0YOorxibG91EFuG6nzx4UfunL6yzs2swPm.pdf": {
+        "id": 7,
+        "publisher": "ScienceExcel",
+        "url": "https://www.sciencexcel.com/articles/vEwfgc0YOorxibG91EFuG6nzx4UfunL6yzs2swPm.pdf",
+        "title": "Real-Time Vehicle Number Plate Detection and Recognition Using YOLOv5 and OCR",
+        "info": "Real-time ANPR using YOLOv5 and Tesseract OCR, achieving 94.2% detection accuracy, 89.5% recognition accuracy, 0.08s processing time, with comparative analysis of YOLO architectures"
+      }
+    },
+    "Tunisian License Plate Format Research": {
+      "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Tunisia": {
+        "id": 8,
+        "publisher": "Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Vehicle_registration_plates_of_Tunisia",
+        "title": "Vehicle registration plates of Tunisia",
+        "info": "Comprehensive technical specifications including format XXX تونس XXXX, dimensions, series numbers, special plate types (government, diplomatic, military, temporary), and timeline of series from 2008-2024"
+      },
+      "https://www.license-plates-shop.com/tunisia-/368-tunisia-license-plate-embossed-with-custom-number-or-text.html": {
+        "id": 9,
+        "publisher": "License Plates Shop",
+        "url": "https://www.license-plates-shop.com/tunisia-/368-tunisia-license-plate-embossed-with-custom-number-or-text.html",
+        "title": "Tunisia License Plate embossed with custom number or text",
+        "info": "Technical specifications for commercial license plates: 520mm x 110mm dimensions, aluminum material, embossed characters, German manufacturing standards"
+      },
+      "https://www.researchgate.net/publication/291013211_Tunisian_License_Plate_Number_Recognition": {
+        "id": 10,
+        "publisher": "ResearchGate",
+        "url": "https://www.researchgate.net/publication/291013211_Tunisian_License_Plate_Number_Recognition",
+        "title": "Tunisian License Plate Number Recognition",
+        "info": "Academic research on LPR systems for Tunisian plates including character recognition techniques, Arabic character recognition challenges, and technical implementation details"
+      },
+      "https://commons.wikimedia.org/wiki/Category:License_plates_of_Tunisia": {
+        "id": 11,
+        "publisher": "Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/Category:License_plates_of_Tunisia",
+        "title": "Category:License plates of Tunisia",
+        "info": "Visual references including diplomatic plates, military plates, government plates, and rental car plates with formatting examples"
+      },
+      "https://licenseplatemania.com/landenpaginas/tunesie.htm": {
+        "id": 12,
+        "publisher": "License Plate Mania",
+        "url": "https://licenseplatemania.com/landenpaginas/tunesie.htm",
+        "title": "Tunisia License Plates",
+        "info": "Historical series information and format variations including CD diplomatic corps plates, RS temporary registration, and regional format specifications"
+      }
+    },
+    "Web Camera Integration for License Plate Capture": {
+      "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia": {
+        "id": 13,
+        "publisher": "Mozilla Developer Network",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia",
+        "title": "MediaDevices: getUserMedia() method",
+        "info": "Comprehensive documentation of getUserMedia API including method signature, parameters, browser compatibility, error handling, and code examples for camera access"
+      },
+      "https://web.dev/articles/getusermedia-intro": {
+        "id": 14,
+        "publisher": "web.dev",
+        "url": "https://web.dev/articles/getusermedia-intro",
+        "title": "Capture audio and video in HTML5",
+        "info": "Tutorial on HTML5 getUserMedia implementation, historical context, media constraints, device selection, security considerations, and practical usage patterns"
+      },
+      "https://docs.axxonsoft.com/confluence/spaces/next45en/pages/189600833/Camera+requirements+for+License+plate+recognition+IV": {
+        "id": 15,
+        "publisher": "AxxonSoft",
+        "url": "https://docs.axxonsoft.com/confluence/spaces/next45en/pages/189600833/Camera+requirements+for+License+plate+recognition+IV",
+        "title": "Camera requirements for License plate recognition",
+        "info": "Technical specifications for LPR cameras including minimum 640x480 resolution, 720p/1080p recommended, 15 fps minimum, 25-30 fps recommended, auto focus, white balance, and installation guidelines"
+      },
+      "https://medium.com/@Hiadore/preprocessing-images-for-ocr-a-step-by-step-guide-to-quality-recovery-923b6b8f926b": {
+        "id": 16,
+        "publisher": "Medium",
+        "url": "https://medium.com/@Hiadore/preprocessing-images-for-ocr-a-step-by-step-guide-to-quality-recovery-923b6b8f926b",
+        "title": "Preprocessing Images for OCR: A Step-by-Step Guide to Quality Recovery",
+        "info": "OCR image preprocessing techniques using OpenCV including SIFT for alignment, blur detection and removal, contrast/brightness adjustment with code examples"
+      },
+      "https://www.digitalocean.com/community/tutorials/front-and-rear-camera-access-with-javascripts-getusermedia": {
+        "id": 17,
+        "publisher": "DigitalOcean",
+        "url": "https://www.digitalocean.com/community/tutorials/front-and-rear-camera-access-with-javascripts-getusermedia",
+        "title": "How To Access Front and Rear Cameras with JavaScript's getUserMedia",
+        "info": "Tutorial on front/rear camera access, device selection using enumerateDevices, media constraints configuration, and mobile-specific implementations"
+      },
+      "https://support.arecontvision.com/hc/en-us/articles/360019083193-Picking-the-Right-Camera-for-License-Plate-Capture-or-LPR": {
+        "id": 18,
+        "publisher": "Arecont Vision",
+        "url": "https://support.arecontvision.com/hc/en-us/articles/360019083193-Picking-the-Right-Camera-for-License-Plate-Capture-or-LPR",
+        "title": "Picking the Right Camera for License Plate Capture or LPR",
+        "info": "Camera selection guidelines including 60 pixels/foot resolution requirement, lens type recommendations (fixed focal length preferred), WDR cameras for sun-facing applications, and illumination systems"
+      },
+      "https://sparkco.ai/blog/boost-tesseract-ocr-accuracy-advanced-tips-techniques": {
+        "id": 19,
+        "publisher": "SparkCo.ai",
+        "url": "https://sparkco.ai/blog/boost-tesseract-ocr-accuracy-advanced-tips-techniques",
+        "title": "Boost Tesseract OCR Accuracy: Advanced Tips & Techniques",
+        "info": "Advanced OCR optimization strategies including 300 DPI minimum resolution, preprocessing techniques (deskewing, denoising, binarization), model tuning, and language models with measurable accuracy improvements"
+      },
+      "https://developer.mozilla.org/en-US/docs/Web/API/Device_orientation_events/Detecting_device_orientation": {
+        "id": 20,
+        "publisher": "Mozilla Developer Network",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Device_orientation_events/Detecting_device_orientation",
+        "title": "Detecting device orientation",
+        "info": "Device orientation detection methods using DeviceOrientationEvent and DeviceMotionEvent APIs for mobile camera orientation handling"
+      },
+      "https://scanbot.io/blog/improve-ocr-accuracy-with-image-processing/": {
+        "id": 21,
+        "publisher": "Scanbot SDK",
+        "url": "https://scanbot.io/blog/improve-ocr-accuracy-with-image-processing/",
+        "title": "How image pre-processing enhances OCR accuracy",
+        "info": "OCR image processing techniques including deskewing, grayscale conversion, binarization, noise reduction, and quality assessment methods"
+      },
+      "https://developer.mozilla.org/en-US/docs/Web/API/Media_Capture_and_Streams_API/Taking_still_photos": {
+        "id": 22,
+        "publisher": "Mozilla Developer Network",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Media_Capture_and_Streams_API/Taking_still_photos",
+        "title": "Taking still photos with getUserMedia()",
+        "info": "Canvas-based image capture techniques from video streams, screenshot methods, and code examples for web camera still photography"
+      }
+    }
+  }
+}
