@@ -5,7 +5,7 @@
         "id": "1",
         "content": "Set up Supabase backend infrastructure",
         "details": "1. Get Supabase credentials from user. 2. Set up database tables for vehicle registration data. 3. Create tables for license plates, vehicle details, owner info, etc.",
-        "status": "pending",
+        "status": "in_progress",
         "priority": "high"
       },
       "2": {
