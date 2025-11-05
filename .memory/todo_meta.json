@@ -1,0 +1,34 @@
+{
+  "todos": {
+    "Coordinator": {
+      "1": {
+        "id": "1",
+        "content": "Set up Supabase backend infrastructure",
+        "details": "1. Get Supabase credentials from user. 2. Set up database tables for vehicle registration data. 3. Create tables for license plates, vehicle details, owner info, etc.",
+        "status": "pending",
+        "priority": "high"
+      },
+      "2": {
+        "id": "2",
+        "content": "Research Tunisian license plate format and OCR requirements",
+        "details": "1. Research Tunisian license plate formats and patterns. 2. Identify OCR libraries and techniques for license plate recognition. 3. Understand camera integration requirements.",
+        "status": "pending",
+        "priority": "high"
+      },
+      "3": {
+        "id": "3",
+        "content": "Build the full-stack web application",
+        "details": "1. Create frontend with camera integration (webcam support). 2. Implement image capture and processing. 3. Build OCR functionality for license plate recognition. 4. Create backend API for database search. 5. Implement real-time results display. 6. Add error handling and validation.",
+        "status": "pending",
+        "priority": "high"
+      },
+      "4": {
+        "id": "4",
+        "content": "Deploy and test the application",
+        "details": "1. Deploy the application to production. 2. Test with webcam integration. 3. Validate OCR accuracy. 4. Test database search functionality.",
+        "status": "pending",
+        "priority": "medium"
+      }
+    }
+  }
+}
