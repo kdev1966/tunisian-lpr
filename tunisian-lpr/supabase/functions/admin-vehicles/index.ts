@@ -31,6 +31,7 @@ serve(async (req) => {
   try {
     // Get authorization header
     const authHeader = req.headers.get('authorization');
+    console.log('Auth header present:', !!authHeader);
     if (!authHeader) {
       return new Response(
         JSON.stringify({ error: 'Authorization header required' }),
@@ -48,18 +49,20 @@ serve(async (req) => {
     });
     
     if (!userResponse.ok) {
+      console.error('Auth verification failed:', userResponse.status, userResponse.statusText);
       return new Response(
-        JSON.stringify({ error: 'Invalid authentication' }),
+        JSON.stringify({ error: 'Invalid authentication', details: await userResponse.text() }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
     
     const userData = await userResponse.json();
     const userId = userData.id;
+    console.log('Authenticated user:', userId);
     
-    // Check if user has admin role
+    // Check if user has admin role (with join to user_roles table)
     const adminCheckResponse = await fetch(
-      `${supabaseUrl}/rest/v1/users?id=eq.${userId}&select=role_id,is_active`,
+      `${supabaseUrl}/rest/v1/users?id=eq.${userId}&select=role_id,is_active,user_roles!inner(role_name)`,
       {
         headers: {
           authorization: authHeader,
@@ -71,7 +74,7 @@ serve(async (req) => {
     
     if (!adminCheckResponse.ok) {
       return new Response(
-        JSON.stringify({ error: 'Failed to verify admin role' }),
+        JSON.stringify({ error: 'Failed to verify admin role', details: await adminCheckResponse.text() }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -79,7 +82,16 @@ serve(async (req) => {
     const adminData = await adminCheckResponse.json();
     if (!adminData.length || !adminData[0].is_active) {
       return new Response(
-        JSON.stringify({ error: 'Access denied: Admin role required' }),
+        JSON.stringify({ error: 'Access denied: Admin role required', details: 'User not found or inactive' }),
+        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
+    // Check if user is admin
+    const userRole = adminData[0].user_roles?.[0]?.role_name;
+    if (userRole !== 'admin') {
+      return new Response(
+        JSON.stringify({ error: 'Access denied: Admin role required', details: `User role: ${userRole}` }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -95,28 +107,57 @@ serve(async (req) => {
       const search = url.searchParams.get('search') || '';
       const offset = (page - 1) * limit;
       
+      // Build the main query
       let query = `${supabaseUrl}/rest/v1/vehicles?select=*&order=created_at.desc&offset=${offset}&limit=${limit}`;
       
       if (search) {
         query += `&or=(license_plate.ilike.*${search}*,owner_name.ilike.*${search}*)`;
       }
       
-      const vehiclesResponse = await fetch(query, {
-        headers: {
-          authorization: authHeader,
-          apikey: serviceRoleKey,
-          'Content-Type': 'application/json'
-        }
-      });
+      // Get total count for pagination
+      let countQuery = `${supabaseUrl}/rest/v1/vehicles?select=count`;
+      if (search) {
+        countQuery += `&or=(license_plate.ilike.*${search}*,owner_name.ilike.*${search}*)`;
+      }
+      
+      const [vehiclesResponse, countResponse] = await Promise.all([
+        fetch(query, {
+          headers: {
+            authorization: authHeader,
+            apikey: serviceRoleKey,
+            'Content-Type': 'application/json'
+          }
+        }),
+        fetch(countQuery, {
+          headers: {
+            authorization: authHeader,
+            apikey: serviceRoleKey,
+            'Content-Type': 'application/json',
+            'Prefer': 'count=exact'
+          }
+        })
+      ]);
       
       if (!vehiclesResponse.ok) {
         throw new Error('Failed to fetch vehicles');
       }
       
+      if (!countResponse.ok) {
+        throw new Error('Failed to get vehicle count');
+      }
+      
       const vehicles = await vehiclesResponse.json();
+      const countHeader = countResponse.headers.get('content-range');
+      const totalCount = countHeader ? parseInt(countHeader.split('/')[1]) : vehicles.length;
       
       return new Response(
-        JSON.stringify({ data: vehicles, page, limit }),
+        JSON.stringify({ 
+          data: vehicles, 
+          page, 
+          limit, 
+          total: totalCount,
+          totalPages: Math.ceil(totalCount / limit)
+        }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

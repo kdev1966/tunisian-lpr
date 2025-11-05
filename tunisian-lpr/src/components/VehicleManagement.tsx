@@ -93,7 +93,7 @@ export function VehicleManagement() {
 
       const data = await response.json();
       setVehicles(data.data || []);
-      setTotalPages(Math.ceil((data.data?.length || 0) / itemsPerPage) || 1);
+      setTotalPages(data.totalPages || 1);
       
     } catch (err: any) {
       setError(err.message || 'Failed to load vehicles');
