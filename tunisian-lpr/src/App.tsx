@@ -85,15 +85,38 @@ function App() {
       
       ctx.drawImage(video, 0, 0);
       
-      // Enhance image for better OCR
-      ctx.filter = 'contrast(150%) brightness(110%)';
+      // Enhanced image preprocessing for license plates
       ctx.drawImage(video, 0, 0);
+      
+      // Get image data for advanced processing
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const data = imageData.data;
+      
+      // Convert to grayscale and enhance contrast
+      for (let i = 0; i < data.length; i += 4) {
+        // Convert to grayscale using luminance formula
+        const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        
+        // Apply adaptive thresholding for better text separation
+        const enhanced = gray > 128 ? 255 : Math.max(0, gray * 0.8);
+        
+        data[i] = enhanced;     // Red
+        data[i + 1] = enhanced; // Green  
+        data[i + 2] = enhanced; // Blue
+        data[i + 3] = 255;      // Alpha
+      }
+      
+      ctx.putImageData(imageData, 0, 0);
+      
+      // Final OCR preprocessing
+      ctx.filter = 'contrast(200%)';
+      ctx.drawImage(canvas, 0, 0);
       ctx.filter = 'none';
       
-      const imageData = canvas.toDataURL('image/png');
+      const processedImageData = canvas.toDataURL('image/png');
 
-      // Perform OCR with enhanced configuration for license plates
-      const result = await Tesseract.recognize(imageData, 'ara+eng', {
+      // Perform OCR with optimized configuration for license plates
+      const result = await Tesseract.recognize(processedImageData, 'ara+eng', {
         logger: (m) => console.log('OCR Progress:', m)
       });
 
@@ -119,69 +142,86 @@ function App() {
     }
   };
 
-  // Extract Tunisian plate format: XXX تونس XXXX
+  // Extract Tunisian plate format: X-XX تونس XXXX
   const extractPlateNumber = (text: string): string | null => {
-    // Remove extra whitespace and normalize
-    const cleaned = text.replace(/\s+/g, ' ').trim();
+    console.log('Extracting from OCR text:', text);
     
-    // Look for pattern: digits + تونس + digits
+    // Clean and normalize text
+    const cleaned = text.replace(/[^\d\sتونس]/g, ' ').replace(/\s+/g, ' ').trim();
+    console.log('Cleaned text:', cleaned);
+    
+    // Enhanced pattern matching with better logic
     const patterns = [
-      // Standard Tunisian format: 1-3 digits + تونس + 3-4 digits
-      /(\d{1,3})\s*تونس\s*(\d{3,4})/,
-      /(\d{1,3})\s*[\u062A\u0648\u0646\u0633]+\s*(\d{3,4})/,
-      // Reversed format: 3-4 digits + تونس + 1-3 digits (OCR sometimes reads backwards)
-      /(\d{3,4})\s*تونس\s*(\d{1,3})/,
-      /(\d{3,4})\s*[\u062A\u0648\u0646\u0633]+\s*(\d{1,3})/,
-      // Fallback: just digits with spaces (common OCR format)
-      /(\d{1,4})\s+(\d{1,4})/,
-      // Any sequence of digits (for edge cases)
-      /(\d+)/
+      // Priority 1: Perfect Arabic match with proper spacing
+      { regex: /(\d{1,3})\s*تونس\s*(\d{3,4})/, type: 'standard' },
+      // Priority 2: Alternative Arabic script encoding
+      { regex: /(\d{1,3})\s*[\u062A\u0648\u0646\u0633]+\s*(\d{3,4})/, type: 'alt_arabic' },
+      // Priority 3: Reversed format (number first, series second)
+      { regex: /(\d{3,4})\s*تونس\s*(\d{1,3})/, type: 'reversed' },
+      // Priority 4: Numeric only with context
+      { regex: /(\d{1,4})\s*(\d{1,4})/, type: 'numeric' }
     ];
 
-    for (let i = 0; i < patterns.length; i++) {
-      const pattern = patterns[i];
-      const match = cleaned.match(pattern);
+    for (const { regex, type } of patterns) {
+      const match = cleaned.match(regex);
       if (match) {
+        console.log('Pattern match found:', type, match);
         const [, part1, part2] = match;
         
-        // Handle standard format (pattern 0-1): series + تونس + number
-        if (i <= 1 && part1 && part2) {
-          return `${part1} تونس ${part2}`;
+        if (type === 'standard' && part1 && part2) {
+          const result = `${part1} تونس ${part2}`;
+          console.log('Returning standard format:', result);
+          return result;
         }
         
-        // Handle reversed format (pattern 2-3): number + تونس + series  
-        if (i >= 2 && i <= 3 && part1 && part2) {
-          return `${part2} تونس ${part1}`;
+        if (type === 'alt_arabic' && part1 && part2) {
+          const result = `${part1} تونس ${part2}`;
+          console.log('Returning alt Arabic format:', result);
+          return result;
         }
         
-        // Handle space-separated digits (pattern 4): determine order by checking both directions
-        if (i === 4 && part1 && part2) {
+        if (type === 'reversed' && part1 && part2) {
+          const result = `${part2} تونس ${part1}`;
+          console.log('Returning reversed format:', result);
+          return result;
+        }
+        
+        if (type === 'numeric' && part1 && part2) {
+          // Smart decision for numeric-only patterns
           const option1 = `${part1} تونس ${part2}`;
           const option2 = `${part2} تونس ${part1}`;
-          // Return the option that looks more like a valid license plate
-          return option1.length <= option2.length ? option1 : option2;
-        }
-        
-        // Handle single digit sequence (pattern 5): try to split into valid format
-        if (i === 5 && part1 && part2 === undefined) {
-          // Extract all digits and try to reconstruct
-          const allDigits = part1;
-          if (allDigits.length >= 5 && allDigits.length <= 7) {
-            // Split into 2-3 + 3-4 format
-            if (allDigits.length === 6) {
-              const series = allDigits.substring(0, 2);
-              const number = allDigits.substring(2);
-              return `${series} تونس ${number}`;
-            } else if (allDigits.length === 7) {
-              const series = allDigits.substring(0, 3);
-              const number = allDigits.substring(3);
-              return `${series} تونس ${number}`;
-            }
-          }
+          
+          // Prefer the option with proper lengths (1-3 digits + 3-4 digits)
+          const valid1 = part1.length >= 1 && part1.length <= 3 && part2.length >= 3 && part2.length <= 4;
+          const valid2 = part2.length >= 1 && part2.length <= 3 && part1.length >= 3 && part1.length <= 4;
+          
+          if (valid1 && !valid2) return option1;
+          if (valid2 && !valid1) return option2;
+          if (valid1 && valid2) return part1.length <= part2.length ? option1 : option2;
         }
       }
     }
-
+    
+    // Last resort: try to extract digits and reconstruct
+    const allDigits = cleaned.replace(/[^0-9]/g, '');
+    if (allDigits.length >= 5 && allDigits.length <= 7) {
+      let series, number;
+      if (allDigits.length === 6) {
+        series = allDigits.substring(0, 2);
+        number = allDigits.substring(2);
+      } else if (allDigits.length === 7) {
+        series = allDigits.substring(0, 3);
+        number = allDigits.substring(3);
+      }
+      
+      if (series && number) {
+        const result = `${series} تونس ${number}`;
+        console.log('Reconstructed from digits:', result);
+        return result;
+      }
+    }
+    
+    console.log('No valid plate pattern found');
     return null;
   };
 
