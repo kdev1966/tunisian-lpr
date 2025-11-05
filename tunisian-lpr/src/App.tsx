@@ -1,8 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
-import { Camera, Search, X, Loader2, AlertCircle, CheckCircle2, Info } from 'lucide-react';
+import { Camera, Search, X, Loader2, AlertCircle, CheckCircle2, Info, Settings } from 'lucide-react';
 import Tesseract from 'tesseract.js';
 import type { Vehicle } from './types';
 import { searchVehicleByPlate, getAllVehicles } from './lib/supabase';
+import { AuthProvider, useAuth } from './lib/auth';
+import { AdminLogin } from './components/AdminLogin';
+import { AdminDashboard } from './components/AdminDashboard';
 
 function App() {
   const [stream, setStream] = useState<MediaStream | null>(null);
